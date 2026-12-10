@@ -1,0 +1,13 @@
+{
+  "name": "dmfirst-backend",
+  "version": "1.0.0",
+  "description": "Complete backend server, SQLite database, lottery engine, and asset/route server for DmFirst (ar103)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -1,0 +1,41 @@
+﻿:root { color: #d6e9e3; background: #020b08; font-family: Arial, sans-serif; }
+.wrap { width: min(100%, 510px); min-height: 100vh; padding: 12px 14px 28px; }
+.bar { padding: 9px 0 16px; margin: 0 0 14px; align-items: center; border-bottom: 1px solid #244238; }
+.brand { font-size: 22px; color: #eac05a; }
+#dashboard { display: block; }
+#adminHome h1 { margin: 18px 0 15px; color: #f3bd51; font-size: 23px; }
+.section-links { gap: 8px; }
+.section-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 62px; padding: 11px 14px;
+  border: 1px solid #1b3b32; border-radius: 8px; background: #082923; color: #f3cf75;
+  font-size: 16px;
+}
+.section-link small { color: #a5c1b7; font-size: 12px; }
+.section-link > span:last-child { color: #eac05a; font-size: 24px; line-height: 1; }
+.admin-home-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.panel, .dialog { background: #082923; border-color: #244238; border-radius: 8px; }
+#databaseEditor:has(#sectionCards:not(.hidden)) { padding: 0; background: transparent; border: 0; }
+#sectionCards { font-family: Arial, sans-serif; }
+#sectionCards .subordinate-record-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+#sectionCards .subordinate-record-line > span { min-width: 0; overflow-wrap: anywhere; }
+#sectionCards .subordinate-record-line > span:last-child { max-width: 56%; }
+.edit-hint { font-size: 13px; white-space: nowrap; }
+.button { background: #eabc4f; color: #10251c; }
+.button.ghost { background: #103a2e; color: #eed17e; border-color: #315b4c; text-decoration: none; }
+.input, select, textarea { background: #031c15; color: #d8ede5; border-color: #315b4c; }
+.muted, .login label, .field label { color: #a8c5ba; }
+.tablebox, th, td { border-color: #244238; }
+th { background: #103a2e; color: #eed17e; }
+td { color: #d8ede5; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #ffd475; outline-offset: 2px; }
+#promotionStatus { margin-top: 10px; }
+.wrap:has(#databaseEditor:not(.hidden) #tablebox:not(.hidden)) { width: min(100%, 1200px); }
+.admin-stat-fields { min-inline-size: 0; border: 0; }
+.admin-agency-commission { max-width: 240px; margin: 0 auto 15px; }
+.admin-agency-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-agency-columns > div { padding: 0 8px; }
+.admin-agency-columns > div + div { border-inline-start: 1px solid #36625a; }
+.admin-agency-columns h3 { margin: 0 0 12px; text-align: center; font-size: 15px; color: #eac05a; }
+.admin-agency-field { display: grid; gap: 4px; text-align: center; margin-bottom: 10px; }
+.section-link { text-decoration: none; }

@@ -1,0 +1,92 @@
+.promotion-data {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 12px auto;
+  padding: 15px 11px;
+  border-radius: 8px;
+  background: #082923;
+  color: #bfd8d1;
+  font-family: Inter, Arial, sans-serif;
+  container-type: inline-size;
+}
+
+.promotion-data--agency {
+  max-width: none;
+  margin-bottom: 3rem;
+}
+
+.promotion-data .promotion-data__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  color: #f3bf51;
+  font-size: clamp(16px, 4.48cqi, 20px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.promotion-data__title img {
+  width: 28px;
+  height: 28px;
+}
+
+.promotion-data__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 16px;
+}
+
+.promotion-data__cell {
+  display: grid;
+  position: relative;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 8px;
+  text-align: center;
+}
+
+.promotion-data__cell:nth-child(even)::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  height: clamp(36px, 10.3cqi, 46px);
+  border-inline-start: 1px solid #36625a;
+  transform: translateY(-50%);
+}
+
+.promotion-data__value {
+  max-width: 100%;
+  color: #f3bf51;
+  font: 400 clamp(16px, 4.48cqi, 20px)/1.2 Inter, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.promotion-data .promotion-data__label {
+  color: #bfd8d1;
+  font-size: clamp(13px, 3.81cqi, 17px);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0.2px;
+}
+
+.promotion-data input.promotion-data__value {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 2px 4px;
+  border: 1px solid #36625a;
+  border-radius: 5px;
+  background: #041d18;
+  text-align: center;
+}
+
+.promotion-data input.promotion-data__value:focus-visible {
+  outline: 2px solid #f3bf51;
+  outline-offset: 2px;
+}

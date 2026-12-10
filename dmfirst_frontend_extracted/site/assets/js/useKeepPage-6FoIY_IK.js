@@ -1,0 +1,1 @@
+import{o as u,P as n,Q as p}from"./index-D_N2fv-D.js";function c(s){u();const t=(e,o)=>{p.options.routes.forEach(r=>{r.name===e&&(r.meta.keepAlive=o)})},a=(e,o)=>{t(o,s.includes(e))};return n((e,o)=>{a(e.name,o.name)}),{setKeepPage:a,updateRouterKeepAlive:t}}export{c as u};

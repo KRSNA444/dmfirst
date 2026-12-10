@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#020b08"><title>DmFirst · Admin</title>
+  <link rel="stylesheet" href="/assets/css/promotion-data.css?v=3">
+  <link rel="stylesheet" href="/assets/css/admin-subordinates.css">
+  <style>
+    :root{font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif;color:#e8eef8;background:#0b1220;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1440px;margin:auto;padding:26px}.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{font-size:22px;font-weight:850}.brand span{color:#f1bf4b}.muted{color:#9eacc0;font-size:13px}.layout{display:grid;grid-template-columns:260px 1fr;gap:18px}.panel,.sidebar{background:#141e2f;border:1px solid #2a3951;border-radius:15px;padding:18px}.sidebar{align-self:start}.sidebar h2{font-size:14px;color:#aab8ce;margin:0 0 13px}.main{min-width:0}.button{border:0;border-radius:9px;padding:10px 14px;background:#eabc4f;color:#211900;font-weight:800;cursor:pointer}.button.ghost{background:#26354b;border:1px solid #3b4d68;color:#eaf0fa}.button.danger{background:#4c2934;color:#ffdce2;border:1px solid #784150}.button:disabled{opacity:.5}.input,select,textarea{background:#0d1625;border:1px solid #33445e;border-radius:8px;color:#f1f5fb;padding:10px;width:100%;font:inherit}.login{max-width:420px;margin:10vh auto}.login h1{margin:0 0 8px}.login label{display:block;font-size:13px;color:#b3c0d2;margin:14px 0 6px}.error{color:#ffa7ad;font-size:13px;min-height:20px;margin-top:8px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar select{width:min(340px,100%)}.tablebox{overflow:auto;border:1px solid #2a3951;border-radius:12px;max-height:calc(100vh - 250px)}table{border-collapse:collapse;min-width:800px;width:100%;font-size:13px}th,td{padding:10px;border-bottom:1px solid #26344a;text-align:left;vertical-align:top}th{position:sticky;top:0;background:#1b2840;color:#dce6f5;white-space:nowrap}td{max-width:330px;overflow-wrap:anywhere;color:#c9d4e4}td.actions{white-space:nowrap;max-width:none}td.actions .button{margin:2px;padding:7px 9px;font-size:12px}.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pill{background:#202d43;border-radius:30px;padding:5px 9px;color:#becbe0;font-size:12px}.section-links{display:grid;gap:6px}.section-link{width:100%;text-align:left;background:#202d43;border:1px solid #33445e;border-radius:8px;color:#dce6f5;padding:9px 10px;cursor:pointer;font:inherit;font-size:13px}.section-link:hover{border-color:#eabc4f;color:#f1cc71}.section-link small{display:block;color:#9eacc0;font-size:11px;margin-top:3px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-height:65vh;overflow:auto;padding:2px}.field label{display:block;color:#b8c5d8;font-size:12px;margin:0 0 5px}.field.full{grid-column:1/-1}.modal{position:fixed;inset:0;background:#020611c9;display:grid;place-items:center;padding:18px;z-index:4}.dialog{width:min(760px,100%);background:#141e2f;border:1px solid #3b4a62;border-radius:16px;padding:20px}.dialogtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.hidden{display:none!important}.notice{font-size:12px;color:#f1cc71;line-height:1.5}@media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.sidebar{padding:12px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.toolbar select{width:100%}.bar{align-items:flex-start}}
+  </style>
+  <link rel="stylesheet" href="/assets/css/admin-app.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="bar"><div class="brand">Dm<span>First</span> <span style="color:#e8eef8">Admin</span></div><a class="button ghost" href="/">Back to app</a></header>
+    <section id="login" class="panel login"><h1>Admin sign in</h1><p class="muted">Local database editor · localhost only</p><form id="loginForm"><label for="password">Admin password</label><input class="input" type="password" id="password" autocomplete="current-password" required><div id="loginError" class="error"></div><button class="button">Sign in</button></form></section>
+    <section id="dashboard" class="layout hidden">
+      <section id="adminHome">
+        <h1>App sections</h1>
+        <div id="sectionLinks" class="section-links"></div>
+        <div class="admin-home-actions"><a id="openDatabase" class="button ghost" href="/admin/database">Database tables</a><button id="logout" class="button ghost">Log out</button></div>
+      </section>
+      <header id="editorHeader" class="subordinate-header hidden">
+        <button type="button" id="adminBack" aria-label="Back to app sections">&#8249;</button>
+        <h1 id="editorTitle"></h1>
+      </header>
+      <main id="databaseEditor" class="main panel hidden"><div class="toolbar"><select id="tableSelect" aria-label="Database table"></select><button id="refresh" class="button ghost">Refresh</button><button id="add" class="button">Add row</button><span id="tableInfo" class="muted"></span></div><div id="message" class="error"></div><div id="sectionCards" class="subordinate-records hidden"></div><div id="tablebox" class="tablebox hidden"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div><div class="toolbar" style="justify-content:flex-end;margin-top:12px"><button id="prev" class="button ghost">Previous</button><span id="pageInfo" class="muted"></span><button id="next" class="button ghost">Next</button></div></main>
+      <section id="subordinateEditor" class="subordinate-report hidden">
+        <header class="subordinate-header">
+          <button type="button" id="subordinateBack" aria-label="Back to admin">&#8249;</button>
+          <h1>Subordinate data</h1>
+        </header>
+        <form id="subordinateOwnerForm" class="subordinate-owner">
+          <label for="subordinateOwner">Report owner UID</label>
+          <input id="subordinateOwner" type="number" min="1" step="1" required>
+          <button>Load</button>
+        </form>
+        <form id="subordinateSearch" class="subordinate-search">
+          <input id="subordinateUid" type="number" min="1" step="1" placeholder="Search subordinate UID" aria-label="Search subordinate UID">
+          <button aria-label="Search"><span aria-hidden="true"></span></button>
+        </form>
+        <div class="subordinate-filters">
+          <select id="subordinateLevel" aria-label="Subordinate level"><option value="-1">All</option></select>
+          <input id="subordinateDate" type="date" aria-label="Report date">
+        </div>
+        <p id="subordinateStatus" class="subordinate-status" role="status" hidden></p>
+        <form id="subordinateSummary" class="subordinate-summary" hidden></form>
+        <button type="button" id="addSubordinate" class="subordinate-save" hidden>Add subordinate</button>
+        <div id="subordinateRecords" class="subordinate-records"></div>
+        <nav id="subordinatePages" class="subordinate-pages" aria-label="Report pages" hidden>
+          <button id="subordinatePrev">Previous</button><span id="subordinatePageLabel"></span><button id="subordinateNext">Next</button>
+        </nav>
+      </section>
+      <section id="promotionEditor" class="main panel hidden">
+        <form id="promotionLookup" class="toolbar">
+          <label for="promotionUid">User ID</label>
+          <input id="promotionUid" class="input" type="number" min="1" step="1" required style="width:10rem">
+          <button class="button ghost">Load user</button>
+        </form>
+        <form id="promotionForm" class="hidden">
+          <p id="promotionUser" class="muted"></p>
+          <fieldset id="promotionFields" class="promotion-data admin-stat-fields">
+            <h2 class="promotion-data__title"><img src="/assets/svg/promotion-data.svg" alt="">Promotion data</h2>
+            <div class="promotion-data__grid"><label class="promotion-data__cell"><input class="promotion-data__value" name="weeklyCommission" type="number" step="any" min="0" required><span class="promotion-data__label">This Week</span></label><label class="promotion-data__cell"><input class="promotion-data__value" name="totalCommission" type="number" step="any" min="0" required><span class="promotion-data__label">Total commission</span></label><label class="promotion-data__cell"><input class="promotion-data__value" name="directSubordinates" type="number" step="1" min="0" required><span class="promotion-data__label">Direct Subordinates</span></label><label class="promotion-data__cell"><input class="promotion-data__value" name="teamSubordinates" type="number" step="1" min="0" required><span class="promotion-data__label">Total number of subordinates in the team</span></label></div>
+          </fieldset>
+          <fieldset id="agencyFields" class="promotion-data admin-stat-fields hidden" disabled>
+            <div class="admin-agency-commission"><label class="admin-agency-field"><input class="promotion-data__value" name="yesterdayCommission" type="number" min="0" step="any" required><span class="promotion-data__label">Yesterday&#39;s total commission</span></label></div>
+            <div class="admin-agency-columns"><div><h3>Direct subordinates</h3><label class="admin-agency-field"><input class="promotion-data__value" name="directRegistrations" type="number" min="0" step="1" required><span class="promotion-data__label">Number of register</span></label>
+<label class="admin-agency-field"><input class="promotion-data__value" name="directDeposits" type="number" min="0" step="1" required><span class="promotion-data__label">Deposit number</span></label>
+<label class="admin-agency-field"><input class="promotion-data__value" name="directDepositAmount" type="number" min="0" step="any" required><span class="promotion-data__label">Deposit amount</span></label>
+<label class="admin-agency-field"><input class="promotion-data__value" name="directFirstDeposits" type="number" min="0" step="1" required><span class="promotion-data__label">Number of people making first deposit</span></label></div><div><h3>Team subordinates</h3><label class="admin-agency-field"><input class="promotion-data__value" name="teamRegistrations" type="number" min="0" step="1" required><span class="promotion-data__label">Number of register</span></label>
+<label class="admin-agency-field"><input class="promotion-data__value" name="teamDeposits" type="number" min="0" step="1" required><span class="promotion-data__label">Deposit number</span></label>
+<label class="admin-agency-field"><input class="promotion-data__value" name="teamDepositAmount" type="number" min="0" step="any" required><span class="promotion-data__label">Deposit amount</span></label>
+<label class="admin-agency-field"><input class="promotion-data__value" name="teamFirstDeposits" type="number" min="0" step="1" required><span class="promotion-data__label">Number of people making first deposit</span></label></div></div>
+          </fieldset>
+          <button id="saveStats" class="button" style="margin-top:14px">Save promotion data</button>
+        </form>
+        <div id="promotionStatus" class="muted" role="status"></div>
+      </section>
+    </section>
+  </div>
+  <div id="modal" class="modal hidden"><section class="dialog"><div class="dialogtop"><h2 id="modalTitle">Edit row</h2><button id="closeModal" class="button ghost">Close</button></div><form id="rowForm"><div id="fields" class="formgrid"></div><p id="rowError" class="error" role="alert" hidden></p><div class="toolbar" style="justify-content:flex-end;margin:16px 0 0"><button type="button" id="cancel" class="button ghost">Cancel</button><button class="button">Save row</button></div></form></section></div>
+  <script>
+    const $=s=>document.querySelector(s);let token=sessionStorage.getItem('dm_admin_token')||'';let table='users',page=1,limit=50,schema=[],primary=[],rows=[],count=0,tables=[];
+    let activeView='home', rowRequest=0;
+    const appSections=[['Agency overview','agency-overview','Edit yesterday’s commission and subordinate numbers'],['Partner rewards','commissions','Partner commission and reward ledger'],['Subordinate data','subordinate-data','Edit daily totals and UID cards'],['Commission detail','commissions','Commission ledger by member'],['Invitation rules','kv_settings','Edit agency_rebate_rules in this settings table'],['Agent customer service','kv_settings','Edit agency_customer_service in this settings table'],['Rebate ratio','code_wash_records','Claimed rebate history and rates'],['Promotion data','promotion-data','Edit the four numbers shown in the app'],['Bonus details','activity_claims','Bonus claims and rewards'],['Home page','banners','Banners, games, categories and notices'],['Account page','users','Balances, VIP, profile and history'],['Report date range','team_report_settings','Dates used by the team report']];
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    async function api(path,data={}){const r=await fetch('/api/admin/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});const j=await r.json();if(!r.ok||j.code!==0)throw new Error(j.msg||'Request failed');return j.data;}
+    function showError(el,msg){el.textContent=msg||'';}
+    async function enter(){ showAdminHome();try{await loadTables(); await openCurrentAdminPage();$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');}catch(e){token='';sessionStorage.removeItem('dm_admin_token');$('#dashboard').classList.add('hidden');$('#login').classList.remove('hidden');showError($('#loginError'),e.message);}}
+    $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();showError($('#loginError'),'');try{const d=await api('login',{password:$('#password').value});token=d.token;sessionStorage.setItem('dm_admin_token',token);await enter();}catch(err){showError($('#loginError'),err.message);}});
+    async function loadTables(){
+      const result=await api('tables');
+      tables=result.tables;
+      if(!tables.some(item=>item.name===table))table=tables[0]?.name||'';
+      $('#tableSelect').innerHTML=tables.map(item=>`<option value="${esc(item.name)}">${esc(item.name)} (${item.count})</option>`).join('');
+      $('#tableSelect').value=table;
+      $('#sectionLinks').innerHTML=appSections.map(([label,,detail])=>
+        `<a class="section-link" href="/admin/${sectionSlug(label)}"><span>${esc(label)}<small>${esc(detail)}</small></span><span aria-hidden="true">&#8250;</span></a>`
+      ).join('');
+      if(activeView==='section'||activeView==='database')await loadRows();
+    }
+    const adminPanels=['adminHome','databaseEditor','promotionEditor','subordinateEditor'];
+    function showAdminPanel(view,panel,title=''){
+      rowRequest++;
+      activeView=view;
+      $('#dashboard').classList.remove('subordinate-open');
+      adminPanels.forEach(id=>$('#'+id).classList.toggle('hidden',id!==panel));
+      $('#editorHeader').classList.toggle('hidden',!title);
+      $('#editorTitle').textContent=title;
+    }
+    function showAdminHome(){showAdminPanel('home','adminHome');}
+    function sectionSlug(label){return label.toLowerCase().replaceAll(' ','-');}
+    function goToAdminHome(){location.assign('/admin');}
+    $('#adminBack').onclick=goToAdminHome;
+    async function openCurrentAdminPage(){
+      const slug=location.pathname.replace(/^\/admin\/?/, '').replace(/\/$/,'');
+      if(slug==='database'){
+        showAdminPanel('database','databaseEditor','Database tables');
+        await loadRows();
+        return;
+      }
+      const section=appSections.find(([label])=>sectionSlug(label)===slug);
+      if(section)openAppSection(section);
+    }
+    $('#tableSelect').onchange=()=>{
+      table=$('#tableSelect').value;
+      page=1;
+      loadRows();
+    };
+    $('#refresh').onclick=()=>loadTables().catch(error=>showError($('#message'),error.message));
+    async function loadRows(){
+      if(!table)return;
+      const request=++rowRequest;
+      const useCards=activeView==='section';
+      $('#tableSelect').classList.toggle('hidden',useCards);
+      $('#tablebox').classList.toggle('hidden',useCards);
+      $('#sectionCards').classList.toggle('hidden',!useCards);
+      $('#sectionCards').replaceChildren();
+      $('#tbody').replaceChildren();
+      $('#add').disabled=true;
+      $('#prev').disabled=true;
+      $('#next').disabled=true;
+      showError($('#message'),'Loading...');
+      try{
+        const result=await api('rows',{table,page,limit});
+        if(request!==rowRequest)return;
+        ({columns:schema,primary,rows,count}=result);
+        showError($('#message'),'');
+        $('#add').disabled=false;
+        if(useCards)renderSectionCards();
+        else renderRows();
+      }catch(error){
+        if(request===rowRequest)showError($('#message'),error.message);
+      }
+    }
+    const fieldLabels={
+      user_id:'UID', from_user_id:'Subordinate UID', owner_user_id:'Report owner UID',
+      commission_amount:'Commission', recharge_amount:'Deposit amount', recahrge_count:'Deposit number',
+      recahrge_amount_sum:'Deposit amount', bet_count_sum:'Number of bettors', bet_amount_sum:'Total bet',
+      first_recahrge_count:'Number of people making first deposit', first_recahrge_amount_sum:'First deposit amount'
+    };
+    function fieldLabel(name){
+      return fieldLabels[name]||name.replaceAll('_',' ').replace(/^./,first=>first.toUpperCase());
+    }
+    function renderSectionCards(){
+      const fields=schema.filter(column=>!column.pk);
+      $('#sectionCards').innerHTML=rows.length?rows.map((row,index)=>{
+        const title=row.nickname||row.title||row.banner_title||row.key||
+          (row.user_id?'UID '+row.user_id:row.report_date||('Record '+(row.id??index+1)));
+        return `<button class="subordinate-record" data-card="${index}"><span class="subordinate-record-title">${esc(title)} <span class="edit-hint">Edit &#8250;</span></span>${
+          fields.map(({name})=>`<span class="subordinate-record-line"><span>${esc(fieldLabel(name))}</span><span>${esc(row[name]??'')}</span></span>`).join('')
+        }</button>`;
+      }).join(''):'<p class="muted">No records yet.</p>';
+      $('#sectionCards').querySelectorAll('[data-card]').forEach(button=>{
+        button.onclick=()=>openEditor(rows[Number(button.dataset.card)],false);
+      });
+      $('#tableInfo').textContent=`${count} records`;
+      $('#pageInfo').textContent=`Page ${page} / ${Math.max(1,Math.ceil(count/limit))}`;
+      $('#prev').disabled=page<=1;
+      $('#next').disabled=page*limit>=count;
+    }
+    function renderRows(){const visible=schema;$('#thead').innerHTML='<tr>'+visible.map(c=>`<th>${esc(activeView==='section'?fieldLabel(c.name):c.name)}${c.pk?' 🔑':''}</th>`).join('')+'<th>Actions</th></tr>';$('#tbody').innerHTML=rows.map((row,index)=>'<tr>'+visible.map(c=>`<td title="${esc(row[c.name])}">${esc(row[c.name]===null?'NULL':row[c.name])}</td>`).join('')+`<td class="actions"><button class="button ghost" data-edit="${index}">Edit</button>${table==='users'?`<button class="button ghost" data-password="${index}">Set password</button>`:''}<button class="button danger" data-delete="${index}">Delete</button></td></tr>`).join('');$('#tbody').querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEditor(rows[Number(b.dataset.edit)],false)));$('#tbody').querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteRow(rows[Number(b.dataset.delete)])));$('#tbody').querySelectorAll('[data-password]').forEach(b=>b.addEventListener('click',()=>setUserPassword(rows[Number(b.dataset.password)])));$('#tableInfo').textContent=`${count} rows · ${schema.length} editable columns`;$('#pageInfo').textContent=`Page ${page} / ${Math.max(1,Math.ceil(count/limit))}`;$('#prev').disabled=page<=1;$('#next').disabled=page*limit>=count;}
+    $('#prev').addEventListener('click',()=>{if(page>1){page--;loadRows();}});$('#next').addEventListener('click',()=>{if(page*limit<count){page++;loadRows();}});$('#add').addEventListener('click',()=>openEditor({},true));
+    function rowError(message=''){
+      $('#rowError').textContent=message;
+      $('#rowError').hidden=!message;
+    }
+    function openEditor(row,isNew){rowError();$('#modalTitle').textContent=activeView==='section'?(isNew?'Add record':'Edit record'):isNew?`Add row to ${table}`:`Edit ${table} row`;$('#fields').innerHTML=schema.map(c=>{const isPk=Boolean(c.pk),auto=isNew&&isPk&&String(c.type).toUpperCase()==='INTEGER';const value=row[c.name];const large=String(value??'').length>90||/TEXT/i.test(c.type);const input=large?`<textarea class="input" rows="3" name="${esc(c.name)}" ${(!isNew&&isPk)||auto?'disabled':''}>${esc(value??'')}</textarea>`:`<input class="input" name="${esc(c.name)}" value="${esc(value??'')}" ${(!isNew&&isPk)||auto?'disabled':''} placeholder="${auto?'Auto-generated':c.notnull?'Required':'NULL'}">`;return `<div class="field ${large?'full':''}"><label>${esc(activeView==='section'?fieldLabel(c.name):c.name)}${c.pk?' · primary key':''}${c.notnull?' · required':''}</label>${input}</div>`;}).join('');$('#modal').classList.remove('hidden');$('#rowForm').onsubmit=async e=>{e.preventDefault();const data={};for(const c of schema){if(!isNew&&c.pk)continue;const el=e.currentTarget.elements.namedItem(c.name);if(!el||el.disabled)continue;if(isNew&&el.value===''&&c.pk)continue;let value=el.value;if(value===''&&!c.notnull)value=null;else if(/INT|REAL|NUM|DEC|FLOAT/i.test(c.type)&&value!==''){value=Number(value);if(!Number.isFinite(value)){rowError(`Enter a valid number for ${fieldLabel(c.name)}`);return;}}data[c.name]=value;}try{await api(isNew?'insert':'update',{table,data,...(!isNew?{key:Object.fromEntries(primary.map(k=>[k,row[k]]))}:{})});$('#modal').classList.add('hidden');await loadTables();}catch(err){rowError(err.message);}};}
+    async function setUserPassword(row){const password=prompt(`New password for ${row.phone||row.username} (6–128 characters):`);if(password===null)return;if(password.length<6||password.length>128){showError($('#message'),'Password must be between 6 and 128 characters');return;}try{await api('set-user-password',{userId:row.user_id,password});showError($('#message'),`Password updated for ${row.phone||row.username}`);}catch(e){showError($('#message'),e.message);}}
+    async function deleteRow(row){if(!confirm('Delete this row permanently?'))return;try{await api('delete',{table,key:Object.fromEntries(primary.map(k=>[k,row[k]]))});await loadTables();}catch(e){showError($('#message'),e.message);}}
+    function close(){ $('#modal').classList.add('hidden');}$('#closeModal').onclick=close;$('#cancel').onclick=close;$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))close();});$('#logout').addEventListener('click',async()=>{try{await api('logout');}catch{}token='';sessionStorage.removeItem('dm_admin_token');$('#dashboard').classList.add('hidden');$('#login').classList.remove('hidden');});
+    function openAppSection([label,target]){
+      if(target==='subordinate-data'){
+        showAdminPanel('subordinate','subordinateEditor');
+        showSubordinateEditor();
+        return;
+      }
+      if(target==='promotion-data'||target==='agency-overview'){
+        showAdminPanel('promotion','promotionEditor',label);
+        showPromotionEditor(target);
+        return;
+      }
+      if(!tables.some(item=>item.name===target))return;
+      table=target;
+      page=1;
+      $('#tableSelect').value=table;
+      showAdminPanel('section','databaseEditor',label);
+      loadRows();
+    }
+    const promotionLookup=$('#promotionLookup');
+    const promotionForm=$('#promotionForm');
+    const promotionStatus=$('#promotionStatus');
+    const promotionUid=$('#promotionUid');
+    let promotionUserId, statsRoute, statsFields, statsVersion=0;
+    function showPromotionEditor(target){
+      statsVersion++;
+      statsRoute=target;
+      const agency=target==='agency-overview';
+      const promotionFields=$('#promotionFields');
+      const agencyFields=$('#agencyFields');
+      promotionFields.classList.toggle('hidden',agency);
+      promotionFields.disabled=agency;
+      agencyFields.classList.toggle('hidden',!agency);
+      agencyFields.disabled=!agency;
+      statsFields=agency?agencyFields:promotionFields;
+      $('#saveStats').textContent=agency?'Save agency overview':'Save promotion data';
+      promotionForm.classList.add('hidden');
+      promotionStatus.textContent='';
+      promotionUid.focus();
+    }
+    function fillPromotionForm({userId,nickname,values}){
+      promotionUserId=userId;
+      $('#promotionUser').textContent=`${nickname} (UID ${userId})`;
+      for(const input of statsFields.querySelectorAll('input'))input.value=values[input.name];
+      promotionForm.classList.remove('hidden');
+    }
+    promotionUid.addEventListener('input',()=>{
+      promotionForm.classList.add('hidden');
+      promotionStatus.textContent='';
+    });
+    function setStatsBusy(busy){
+      promotionUid.disabled=busy;
+      promotionLookup.querySelector('button').disabled=busy;
+      $('#saveStats').disabled=busy;
+      promotionForm.querySelectorAll('input').forEach(input=>input.disabled=busy);
+    }
+    promotionLookup.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const version=statsVersion;
+      promotionForm.classList.add('hidden');
+      promotionStatus.textContent='Loading user...';
+      setStatsBusy(true);
+      try{
+        const result=await api(statsRoute,{userId:promotionUid.valueAsNumber});
+        if(version!==statsVersion)return;
+        fillPromotionForm(result);
+        promotionStatus.textContent='';
+      }catch(error){if(version===statsVersion)promotionStatus.textContent=error.message;}
+      finally{setStatsBusy(false);}
+    });
+    promotionForm.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const version=statsVersion;
+      const values=Object.fromEntries([...statsFields.querySelectorAll('input')].map(input=>[input.name,input.valueAsNumber]));
+      setStatsBusy(true);
+      promotionStatus.textContent='Saving...';
+      try{
+        const result=await api('save-'+statsRoute,{userId:promotionUserId,values});
+        if(version!==statsVersion)return;
+        fillPromotionForm(result);
+        promotionStatus.textContent='Changes saved.';
+      }catch(error){if(version===statsVersion)promotionStatus.textContent=error.message;}
+      finally{setStatsBusy(false);}
+    });
+    window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+    if(token)enter();
+  </script>
+  <script src="/assets/js/admin-subordinates.js"></script>
+</body>
+</html>

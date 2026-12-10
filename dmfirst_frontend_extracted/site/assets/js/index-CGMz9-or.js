@@ -1,0 +1,1 @@
+import{_ as e,L as n,M as i}from"./index-D_N2fv-D.js";const s={};function t(a,c){return n(),i("div")}const o=e(s,[["render",t],["__file","/home/jenkins/agent/workspace/AR103-Pages-india-dmfirst/h5/src/views/main/PointDetail/index.vue"]]);export{o as default};
