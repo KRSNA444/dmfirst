@@ -14,7 +14,7 @@
 <body>
   <div class="wrap">
     <header class="bar"><div class="brand">Dm<span>First</span> <span style="color:#e8eef8">Admin</span></div><a class="button ghost" href="/">Back to app</a></header>
-    <section id="login" class="panel login"><h1>Admin sign in</h1><p class="muted">Local database editor · localhost only</p><form id="loginForm"><label for="password">Admin password</label><input class="input" type="password" id="password" autocomplete="current-password" required><div id="loginError" class="error"></div><button class="button">Sign in</button></form></section>
+    <section id="login" class="panel login"><h1>Admin sign in</h1><form id="loginForm"><label for="password">Admin password</label><input class="input" type="password" id="password" autocomplete="current-password" required><div id="loginError" class="error"></div><button class="button">Sign in</button></form></section>
     <section id="dashboard" class="layout hidden">
       <section id="adminHome">
         <h1>App sections</h1>
@@ -86,7 +86,19 @@
     let activeView='home', rowRequest=0;
     const appSections=[['Agency overview','agency-overview','Edit yesterday’s commission and subordinate numbers'],['Partner rewards','commissions','Partner commission and reward ledger'],['Subordinate data','subordinate-data','Edit daily totals and UID cards'],['Commission detail','commissions','Commission ledger by member'],['Invitation rules','kv_settings','Edit agency_rebate_rules in this settings table'],['Agent customer service','kv_settings','Edit agency_customer_service in this settings table'],['Rebate ratio','code_wash_records','Claimed rebate history and rates'],['Promotion data','promotion-data','Edit the four numbers shown in the app'],['Bonus details','activity_claims','Bonus claims and rewards'],['Home page','banners','Banners, games, categories and notices'],['Account page','users','Balances, VIP, profile and history'],['Report date range','team_report_settings','Dates used by the team report']];
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    async function api(path,data={}){const r=await fetch('/api/admin/'+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data)});const j=await r.json();if(!r.ok||j.code!==0)throw new Error(j.msg||'Request failed');return j.data;}
+    async function api(path, data = {}) {
+      const response = await fetch('/api/admin/' + path, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', ...(token ? {Authorization: 'Bearer ' + token} : {})},
+        body: JSON.stringify(data)
+      });
+      if (!response.headers.get('Content-Type')?.includes('application/json')) {
+        throw new Error((await response.text()).trim() || `Request failed (${response.status})`);
+      }
+      const result = await response.json();
+      if (!response.ok || result.code !== 0) throw new Error(result.msg || 'Request failed');
+      return result.data;
+    }
     function showError(el,msg){el.textContent=msg||'';}
     async function enter(){ showAdminHome();try{await loadTables(); await openCurrentAdminPage();$('#login').classList.add('hidden');$('#dashboard').classList.remove('hidden');}catch(e){token='';sessionStorage.removeItem('dm_admin_token');$('#dashboard').classList.add('hidden');$('#login').classList.remove('hidden');showError($('#loginError'),e.message);}}
     $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();showError($('#loginError'),'');try{const d=await api('login',{password:$('#password').value});token=d.token;sessionStorage.setItem('dm_admin_token',token);await enter();}catch(err){showError($('#loginError'),err.message);}});

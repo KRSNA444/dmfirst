@@ -91,7 +91,7 @@ const server = http.createServer(async (req, res) => {
     const address = req.socket.remoteAddress;
     const local = address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Referrer-Policy', 'same-origin');
     const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
     const configuredOrigin = process.env.REMOTE_ADMIN_ORIGIN?.trim().replace(/\/$/, '');
     const httpsOrigin = `https://${url.host}`;
@@ -106,8 +106,13 @@ const server = http.createServer(async (req, res) => {
     remoteAdmin = remoteAdminHost;
     if (!(local && localHost) && !remoteAdmin) return sendText(res, 'Not found', 'text/plain; charset=utf-8', 404);
     const allowedOrigin = remoteAdmin ? httpsOrigin : url.origin;
-    if ((remoteAdmin && adminApi && req.headers.origin !== allowedOrigin) ||
-        (req.headers.origin && req.headers.origin !== allowedOrigin)) {
+    const requestOrigin = req.headers.origin;
+    const sameOriginFetch = req.headers['sec-fetch-site'] === 'same-origin' &&
+      (!requestOrigin || requestOrigin === 'null');
+    const invalidOrigin = requestOrigin && requestOrigin !== allowedOrigin;
+    if (remoteAdmin && adminApi
+      ? requestOrigin !== allowedOrigin && !sameOriginFetch
+      : invalidOrigin) {
       return sendText(res, 'Forbidden', 'text/plain; charset=utf-8', 403);
     }
   }
