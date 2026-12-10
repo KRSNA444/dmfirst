@@ -230,7 +230,7 @@ function handleAuthRoutes(endpoint, req, res, db, body) {
       const rawUsername = String(body.username || '').trim();
       const pwd = String(body.pwd || body.password || '').trim();
       if (!rawUsername || !pwd) {
-        return apiFail(res, 'Username and password are required', 1, 110);
+        return apiFail(res, 'Username and password are required', 1, 103);
       }
 
       let user = null;
@@ -255,7 +255,8 @@ function handleAuthRoutes(endpoint, req, res, db, body) {
       }
 
       if (!user || !verifyPassword(pwd, user.password_salt, user.password_hash)) {
-        return apiFail(res, 'Invalid account or password', 1, 111);
+        // Use the API message directly so both credential failures display the same text.
+        return apiFail(res, 'Invalid account or password', 1, 0);
       }
 
       db.prepare('UPDATE users SET last_login_at = ?, updated_at = ? WHERE user_id = ?').run(now, now, user.user_id);
