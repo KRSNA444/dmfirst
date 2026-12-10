@@ -179,7 +179,7 @@ function handleAuthRoutes(endpoint, req, res, db, body) {
         username = norm.full;
       }
 
-      const exists = db.prepare('SELECT user_id FROM users WHERE username = ? OR (phone != "" AND phone = ?) OR (email != "" AND email = ?)')
+      const exists = db.prepare("SELECT user_id FROM users WHERE username = ? OR (phone != '' AND phone = ?) OR (email != '' AND email = ?)")
         .get(username, phone || '__none__', email || '__none__');
       if (exists) {
         return apiFail(res, 'Account already registered', 1, 103);
