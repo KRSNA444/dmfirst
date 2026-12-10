@@ -93,19 +93,23 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Referrer-Policy', 'no-referrer');
     const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-    const configuredOrigin = process.env.REMOTE_ADMIN_ORIGIN;
+    const configuredOrigin = process.env.REMOTE_ADMIN_ORIGIN?.trim().replace(/\/$/, '');
     const httpsOrigin = `https://${url.host}`;
-    remoteAdmin = Boolean(
+    const forwardedProtocol = req.headers['x-forwarded-proto']?.split(',')[0].trim();
+    const remoteAdminHost =
       !localHost && configuredOrigin === httpsOrigin &&
-      req.headers['x-forwarded-proto'] === 'https' && adminPassword?.trim().length >= 20
-    );
+      forwardedProtocol === 'https';
+    res.setHeader('Cache-Control', 'no-store');
+    if (remoteAdminHost && !(adminPassword?.trim().length >= 20)) {
+      return sendText(res, 'Remote Admin requires ADMIN_PASSWORD with at least 20 characters. Update it in Render and deploy again.', 'text/plain; charset=utf-8', 503);
+    }
+    remoteAdmin = remoteAdminHost;
     if (!(local && localHost) && !remoteAdmin) return sendText(res, 'Not found', 'text/plain; charset=utf-8', 404);
     const allowedOrigin = remoteAdmin ? httpsOrigin : url.origin;
     if ((remoteAdmin && adminApi && req.headers.origin !== allowedOrigin) ||
         (req.headers.origin && req.headers.origin !== allowedOrigin)) {
       return sendText(res, 'Forbidden', 'text/plain; charset=utf-8', 403);
     }
-    res.setHeader('Cache-Control', 'no-store');
   }
 
   if (adminApi) {
@@ -210,6 +214,12 @@ const server = http.createServer(async (req, res) => {
 
 // ── Start ─────────────────────────────────────────────────────────────────────
 server.listen(config.PORT, config.HOST, () => {
+  if (process.env.REMOTE_ADMIN_ORIGIN) {
+    const passwordReady = process.env.ADMIN_PASSWORD?.trim().length >= 20;
+    console.log(passwordReady
+      ? 'Remote Admin settings loaded.'
+      : 'Remote Admin disabled: ADMIN_PASSWORD must be at least 20 characters.');
+  }
   console.log('\n╔══════════════════════════════════════════════╗');
   console.log('║   DmFirst Local Backend — READY              ║');
   console.log('╠══════════════════════════════════════════════╣');
