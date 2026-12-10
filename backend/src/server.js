@@ -84,21 +84,33 @@ const server = http.createServer(async (req, res) => {
 
   const adminPath = pathname.toLowerCase();
   const adminPage = adminPath === '/admin' || adminPath.startsWith('/admin/') || adminPath === '/admin.html';
-  if (adminPage || pathname.startsWith('/api/admin/')) {
+  const adminApi = pathname.startsWith('/api/admin/');
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  let remoteAdmin = false;
+  if (adminPage || adminApi) {
     const address = req.socket.remoteAddress;
     const local = address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('Referrer-Policy', 'no-referrer');
     const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-    if (!local || !localHost) return sendText(res, 'Not found', 'text/plain; charset=utf-8', 404);
-    if (req.headers.origin && req.headers.origin !== url.origin) {
+    const configuredOrigin = process.env.REMOTE_ADMIN_ORIGIN;
+    const httpsOrigin = `https://${url.host}`;
+    remoteAdmin = Boolean(
+      !localHost && configuredOrigin === httpsOrigin &&
+      req.headers['x-forwarded-proto'] === 'https' && adminPassword?.trim().length >= 20
+    );
+    if (!(local && localHost) && !remoteAdmin) return sendText(res, 'Not found', 'text/plain; charset=utf-8', 404);
+    const allowedOrigin = remoteAdmin ? httpsOrigin : url.origin;
+    if ((remoteAdmin && adminApi && req.headers.origin !== allowedOrigin) ||
+        (req.headers.origin && req.headers.origin !== allowedOrigin)) {
       return sendText(res, 'Forbidden', 'text/plain; charset=utf-8', 403);
     }
+    res.setHeader('Cache-Control', 'no-store');
   }
 
-  if (pathname.startsWith('/api/admin/')) {
+  if (adminApi) {
     const body = req.method === 'POST' ? await readBody(req).catch(() => ({})) : {};
-    handleAdminRoutes(pathname, req, res, db, body);
+    handleAdminRoutes(pathname, req, res, db, body, remoteAdmin);
     return;
   }
 

@@ -6,6 +6,9 @@ const { hashPassword } = require('../utils/crypto');
 const { getPromotionStats, agencyOverviewFields, getAgencyOverview } = require('../services/promotion');
 
 const sessions = new Map();
+const remoteLoginWindowMs = 60_000;
+let remoteLoginWindowEnds = 0;
+let remoteLoginFailures = 0;
 const BLOCKED_TABLES = new Set(['sessions', 'otp_codes']);
 const HIDDEN_COLUMNS = new Set(['password_hash', 'password_salt', 'google_secret']);
 
@@ -23,16 +26,32 @@ function authToken(req) {
   return String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
 }
 
-function handleAdminRoutes(endpoint, req, res, db, body) {
+function handleAdminRoutes(endpoint, req, res, db, body, remoteAdmin = false) {
   if (!endpoint.startsWith('/api/admin/')) return false;
   const route = endpoint.slice('/api/admin'.length);
   if (route === '/login') {
+    if (remoteAdmin) {
+      const now = Date.now();
+      if (now >= remoteLoginWindowEnds) {
+        remoteLoginWindowEnds = now + remoteLoginWindowMs;
+        remoteLoginFailures = 0;
+      }
+      if (remoteLoginFailures >= 10) {
+        res.setHeader('Retry-After', String(Math.ceil((remoteLoginWindowEnds - now) / 1000)));
+        apiFail(res, 'Too many login attempts', 1, 1, null, 429);
+        return true;
+      }
+    }
     const expected = process.env.ADMIN_PASSWORD || 'admin123';
     const supplied = String(body.password || '');
     const a = Buffer.from(supplied);
     const b = Buffer.from(expected);
     const valid = a.length === b.length && crypto.timingSafeEqual(a, b);
-    if (!valid) { apiFail(res, 'Incorrect admin password', 1, 401); return true; }
+    if (!valid) {
+      if (remoteAdmin) remoteLoginFailures += 1;
+      apiFail(res, 'Incorrect admin password', 1, 401, null, 401);
+      return true;
+    }
     const token = crypto.randomBytes(32).toString('hex');
     sessions.set(token, Date.now() + 8 * 60 * 60 * 1000);
     apiOk(res, { token });
