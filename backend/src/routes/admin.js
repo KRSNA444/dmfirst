@@ -216,7 +216,8 @@ function handleAdminRoutes(endpoint, req, res, db, body, remoteAdmin = false) {
       const page = Math.max(1, Math.trunc(Number(body.page || 1)));
       const limit = Math.min(100, Math.max(1, Math.trunc(Number(body.limit || 50))));
       const count = db.prepare(`SELECT COUNT(*) AS count FROM ${id}`).get().count;
-      const rows = db.prepare(`SELECT * FROM ${id} ORDER BY ${primary.length ? primary.map(quoteIdent).join(',') : 'rowid'} LIMIT ? OFFSET ?`).all(limit, (page - 1) * limit)
+      const order = table === 'users' ? 'user_id DESC' : primary.length ? primary.map(quoteIdent).join(',') : 'rowid';
+      const rows = db.prepare(`SELECT * FROM ${id} ORDER BY ${order} LIMIT ? OFFSET ?`).all(limit, (page - 1) * limit)
         .map((row) => Object.fromEntries(Object.entries(row).filter(([key]) => !HIDDEN_COLUMNS.has(key))));
       apiOk(res, { columns, primary, rows, page, limit, count });
       return true;

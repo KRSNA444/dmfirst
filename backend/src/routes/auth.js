@@ -155,7 +155,8 @@ function handleAuthRoutes(endpoint, req, res, db, body) {
     }
 
     case '/Register': {
-      const logintype = body.logintype || (body.email ? 'email' : 'mobile');
+      const logintype = body.logintype || body.registerType ||
+        (body.email || String(body.username || '').includes('@') ? 'email' : 'mobile');
       const pwd = String(body.pwd || body.password || '').trim();
       if (!pwd || pwd.length < 6) {
         return apiFail(res, 'Password must be at least 6 characters', 1, 101);
