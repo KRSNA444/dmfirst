@@ -40,11 +40,18 @@ function requireAuth(req, res, db, body = {}) {
   return ctx;
 }
 
+const loginDate = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata',
+  dateStyle: 'short',
+  timeStyle: 'medium'
+});
+
 function formatUserInfo(db, user) {
   const unread = db.prepare('SELECT COUNT(*) AS c FROM user_messages WHERE user_id = ? AND is_read = 0').get(user.user_id).c;
   return {
     userId: user.user_id,
     nickName: user.nickname,
+    userLoginDate: user.last_login_at > 0 ? loginDate.format(user.last_login_at * 1000) : 'No login recorded',
     userName: user.username,
     phone: user.phone,
     areaCode: user.area_code,
